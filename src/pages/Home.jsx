@@ -7,13 +7,16 @@ import { Search } from 'lucide-react';
 const Home = () => {
   const { coins } = useCrypto();
   const { loading, error } = useFetchCrypto();
-  const [search, setSearch] = useState('');
+  
+  // LocalStorage Sync: Load previous search on refresh
+  const [search, setSearch] = useState(localStorage.getItem('lastSearch') || '');
   const inputRef = useRef(null);
 
-  // Auto-focus the search bar on load (The "Laser Pointer")
+  // Auto-focus and LocalStorage Effect
   useEffect(() => {
     inputRef.current?.focus();
-  }, []);
+    localStorage.setItem('lastSearch', search);
+  }, [search]);
 
   const filteredCoins = coins.filter(coin =>
     coin.name.toLowerCase().includes(search.toLowerCase())
@@ -51,10 +54,10 @@ const Home = () => {
                   <span className="font-bold text-lg">{coin.name}</span>
                 </div>
                 <span className={coin.price_change_percentage_24h > 0 ? "text-green-400 font-bold" : "text-red-400 font-bold"}>
-                  {coin.price_change_percentage_24h.toFixed(2)}%
+                  {coin.price_change_percentage_24h?.toFixed(2)}%
                 </span>
               </div>
-              <p className="mt-4 text-3xl font-mono tracking-tighter">${coin.current_price.toLocaleString()}</p>
+              <p className="mt-4 text-3xl font-mono tracking-tighter">${coin.current_price?.toLocaleString()}</p>
             </div>
           ))}
         </div>
